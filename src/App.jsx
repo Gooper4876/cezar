@@ -1,94 +1,60 @@
+import { useState } from 'react';
 import './App.css'
 
-let key = 1
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-let currentLetterIndex = 0
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-function setKey(event) {
-  key = Number(event.target.value)
-  document.getElementById('key').innerHTML = `Klucz: ${key}`
-}
+function cipher(symbol, offset) {
+  const position = alphabet.indexOf(symbol.toUpperCase());
 
-function encryptOne() {
-  const value = document.getElementById('input').value
-  const table = value.split('')
-  const currentLetter = table[currentLetterIndex]
 
-  if (!currentLetter) {
-    clearOutput()
-    return
+  if (position === -1) {
+    return symbol;
   }
 
-  const outputElement = document.getElementById('output')
-  const output = (outputElement.innerHTML || value).split('')
+  const resultPosition = (position + offset) % alphabet.length;
+  const result = alphabet[resultPosition];
+  return symbol === symbol.toLowerCase() ? result.toLowerCase() : result;
+}
 
-  if (currentLetter !== ' ') {
-    let index = alphabet.indexOf(currentLetter.toUpperCase())
-    let newIndex = (index + key) % 26
-    output[currentLetterIndex] = alphabet[newIndex]
+function App() {
+  const [tekst, setTekst] = useState('PIEROGI');
+  const [offset, setoffset] = useState(3);
+  const [cipheredIndex, setcipheredIndex] = useState(0); 
+
+  const cipheredText = tekst.split("", cipheredIndex).map((symbol) => cipher(symbol, offset)).join("");
+
+  function cipherFull() {
+    setcipheredIndex(tekst.length);
   }
 
-  outputElement.innerHTML = output.join('')
-  currentLetterIndex += 1
-}
+  function cipherNextLetter() {
+    setcipheredIndex(Math.min(cipheredIndex + 1, tekst.length));
+  }
 
-function encryptFull() {
-  const value = document.getElementById('input').value
-  const table = value.split('')
-  let output = ''
-
-  table.forEach((letter) => {
-    if (letter === ' ') {
-      output += ' '
-    } else {
-      let index = alphabet.indexOf(letter.toUpperCase())
-      let newIndex = (index + key) % 26
-      output += alphabet[newIndex]
-    }
-  })
-
-  document.getElementById('output').innerHTML = output
-  currentLetterIndex = table.length
-}
-
-function clearOutput() {
-  document.getElementById('output').innerHTML = document.getElementById('input').value
-  currentLetterIndex = 0
-}
-
-
-function App(params) {
-
-  
-  return(
+  return (
     <>
-    <input type="text" placeholder='Enter text' id="input" onChange={clearOutput}/>
-    
-    <input type="range" min="1" max="25" onChange={setKey}  defaultValue={1}/>
+      <input type="text"
+        value={tekst}
+        onChange={(e) => {
+          setTekst(e.target.value);
+          setcipheredIndex(0);
+        }} />
+      <input type="range"
+        min={1}
+        max={25}
+        value={offset}
+        onChange={(e) => {
+          setoffset(Number(e.target.value));
+          setcipheredIndex(0);
+        }} />
 
-    <p id="key">Klucz: {key}</p>
+      <p>klucz: {offset}</p>
 
-    <button onClick={encryptOne}>Encrypt Next Letter</button>
-    
-    <button onClick={encryptFull}>Encrypt All</button>
-    
-    <button onClick={clearOutput}>Clear encrypted text</button>
+      <button onClick={cipherNextLetter}>Zaszyfruj następną literę</button>
+      <button onClick={() => cipherFull()}>Zaszyfruj całość</button>
+      <button onClick={() => setcipheredIndex(0)}>Wyczyść zaszyfrowany tekst</button>
 
-
-    <h1 id="output"></h1>
-
-
-    <div id="letter_panel">
-      <div class="letter">
-        test  
-      </div>
-
-      <div class="letter">
-        test  
-      </div>
-    </div>
-
-    
+      <p>{cipheredText}</p>
     </>
   )
 }
